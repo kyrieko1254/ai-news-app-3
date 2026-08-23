@@ -7,24 +7,34 @@
 - **깔끔하고 읽기 편하게**: 장식보다 정보 위계를 우선한다. 카드 하나에 시선이 오래 머물지 않아도 핵심(제목, 요약, 카테고리, 액션)이 바로 읽혀야 한다.
 - **여백으로 구분한다**: 테두리나 그림자를 겹겹이 쌓기보다 여백과 은은한 경계선으로 카드/섹션을 구분한다.
 - **상태는 명확하게**: 저장 여부, 로딩 여부 등 버튼 상태는 색과 텍스트 둘 다로 표시해 한눈에 구분되게 한다.
-- **다크 모드 지원**: `globals.css`에 이미 `prefers-color-scheme: dark` 대응이 되어 있으므로, 컬러는 항상 Tailwind 시맨틱 토큰(아래 2장)을 통해서만 사용한다.
+- **다크 모드 지원**: 다크 모드는 **시스템 설정(`prefers-color-scheme`)을 따라 자동 전환**되며 수동 토글은 두지 않는다. 페이지 전역 색은 `globals.css`의 `--background`/`--foreground` 토큰으로, 그 외 색은 Tailwind의 `dark:` 변형(Tailwind v4에서 기본적으로 `prefers-color-scheme: dark`에 매핑됨)으로 다룬다. 아래 2장의 라이트/다크 클래스 쌍을 **항상 함께** 적어, 한쪽만 지정된 색이 남지 않게 한다.
 
 ## 2. 컬러 토큰
 
-`globals.css`의 `--background`/`--foreground` 변수를 확장해 아래 토큰을 추가한다. 컴포넌트에서는 직접 hex 값을 쓰지 않고 이 토큰만 사용한다.
+페이지 배경/기본 텍스트는 `globals.css`의 `--background`/`--foreground` 변수(및 그것을 노출하는 `bg-background`/`text-foreground`)를 쓰고, 나머지는 아래 라이트/다크 클래스 쌍을 그대로 사용한다. 컴포넌트에서 직접 hex 값(`bg-[#383838]` 같은 arbitrary value)을 쓰지 않는다.
 
 | 용도 | 라이트 | 다크 | Tailwind 클래스 예시 |
 |---|---|---|---|
 | 배경(페이지) | `#ffffff` | `#0a0a0a` | `bg-background` |
 | 기본 텍스트 | `#171717` | `#ededed` | `text-foreground` |
-| 보조 텍스트(요약, 메타) | `#525252` (neutral-600) | `#a3a3a3` (neutral-400) | `text-neutral-600 dark:text-neutral-400` |
-| 카드 배경 | `#ffffff` | `#141414` | `bg-white dark:bg-neutral-900` |
+| 보조 텍스트(요약) | `#525252` (neutral-600) | `#a3a3a3` (neutral-400) | `text-neutral-600 dark:text-neutral-400` |
+| 메타 텍스트(출처, 날짜, 안내) | `#737373` (neutral-500) | `#a3a3a3` (neutral-400) | `text-neutral-500 dark:text-neutral-400` |
+| 카드 배경 | `#ffffff` | `#171717` (neutral-900) | `bg-white dark:bg-neutral-900` |
 | 카드 테두리 | `#e5e5e5` (neutral-200) | `#262626` (neutral-800) | `border-neutral-200 dark:border-neutral-800` |
+| 입력/보조 버튼 테두리 | `#d4d4d4` (neutral-300) | `#404040` (neutral-700) | `border-neutral-300 dark:border-neutral-700` |
 | 강조(브랜드/포인트) | `#4f46e5` (indigo-600) | `#6366f1` (indigo-500) | `bg-indigo-600 dark:bg-indigo-500` |
+| 강조 텍스트/링크 | `#4f46e5` (indigo-600) | `#818cf8` (indigo-400) | `text-indigo-600 dark:text-indigo-400` |
 | 성공(저장됨) | `#16a34a` (green-600) | `#22c55e` (green-500) | `text-green-600 dark:text-green-500` |
+| 오류 | `#dc2626` (red-600) | `#f87171` (red-400) | `text-red-600 dark:text-red-400` |
 | 카테고리 칩 배경 | `#f5f5f5` (neutral-100) | `#1f1f1f` | `bg-neutral-100 dark:bg-neutral-800/60` |
 
 강조색은 인디고 계열 하나만 쓴다. 여러 브랜드 컬러를 섞지 않는다.
+
+메타 텍스트의 다크 값이 `neutral-500`이 아니라 `neutral-400`인 이유: `neutral-500`(#737373)은 다크 배경(#0a0a0a) 대비 약 4.4:1, 카드 배경(#171717) 대비 약 3.9:1로 WCAG AA(4.5:1)에 못 미친다.
+
+### 2.1 `color-scheme`
+
+`globals.css`의 `:root`에 `color-scheme: light`, 다크 미디어 쿼리 안에 `color-scheme: dark`를 선언한다. 이게 없으면 스크롤바·입력 캐럿·자동완성 배경 같은 **브라우저 기본 UI가 다크 모드에서도 흰색으로 남는다**. 같은 이유로 `layout.tsx`에서 `viewport.themeColor`를 라이트/다크 두 값으로 내보내 모바일 주소창 색도 맞춘다.
 
 ## 3. 타이포그래피
 
@@ -32,7 +42,7 @@
 - 페이지 제목(앱 이름 "AI 뉴스 수집기"): `text-xl font-semibold` (헤더 영역에서만 사용).
 - 카드 제목: `text-base font-semibold leading-snug`.
 - 카드 요약 본문: `text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed`.
-- 메타 정보(출처, 날짜): `text-xs text-neutral-500`.
+- 메타 정보(출처, 날짜): `text-xs text-neutral-500 dark:text-neutral-400`.
 - 버튼 텍스트: `text-sm font-medium`.
 
 ## 4. 레이아웃
@@ -66,7 +76,7 @@
 
 ```html
 <div class="flex items-center gap-2 overflow-x-auto pb-1">
-  <button class="rounded-full px-3 py-1.5 text-sm font-medium bg-indigo-600 text-white">전체</button>
+  <button class="rounded-full px-3 py-1.5 text-sm font-medium bg-indigo-600 dark:bg-indigo-500 text-white">전체</button>
   <button class="rounded-full px-3 py-1.5 text-sm font-medium bg-neutral-100 dark:bg-neutral-800/60 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-800">
     LLM
   </button>
@@ -74,7 +84,7 @@
     스타트업
   </button>
   <!-- 카테고리 추가 버튼: 항상 목록 맨 끝 -->
-  <button class="flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium border border-dashed border-neutral-300 dark:border-neutral-700 text-neutral-500 hover:border-indigo-500 hover:text-indigo-600">
+  <button class="flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium border border-dashed border-neutral-300 dark:border-neutral-700 text-neutral-500 dark:text-neutral-400 hover:border-indigo-500 hover:text-indigo-600 dark:hover:border-indigo-400 dark:hover:text-indigo-400">
     <span aria-hidden="true">+</span> 카테고리 추가
   </button>
 </div>
@@ -95,7 +105,7 @@
     <span class="rounded-full bg-neutral-100 dark:bg-neutral-800/60 px-2.5 py-0.5 text-xs font-medium text-neutral-600 dark:text-neutral-400">
       LLM
     </span>
-    <span class="text-xs text-neutral-500">TechCrunch · 3시간 전</span>
+    <span class="text-xs text-neutral-500 dark:text-neutral-400">TechCrunch · 3시간 전</span>
   </div>
 
   <!-- 제목 -->
@@ -115,7 +125,7 @@
     </a>
     <div class="ml-auto flex items-center gap-2">
       <!-- 저장하기: 미저장 상태 -->
-      <button class="rounded-md px-3 py-1.5 text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700">
+      <button class="rounded-md px-3 py-1.5 text-sm font-medium bg-indigo-600 dark:bg-indigo-500 text-white hover:bg-indigo-700 dark:hover:bg-indigo-400">
         저장하기
       </button>
       <!-- 저장하기: 저장됨 상태 (비활성화) -->
@@ -150,7 +160,7 @@
 
 | 종류 | 클래스 | 사용처 |
 |---|---|---|
-| Primary (채움) | `rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700` | 뉴스 가져오기, 저장하기 |
+| Primary (채움) | `rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400` | 뉴스 가져오기, 저장하기, 로그인 |
 | Secondary (아웃라인) | `rounded-md border border-neutral-300 dark:border-neutral-700 px-3 py-1.5 text-sm font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800` | Notion 저장, 카테고리 수정/삭제 |
 | 완료 상태 (disabled) | `bg-neutral-100 dark:bg-neutral-800 text-green-600 dark:text-green-500 cursor-not-allowed` + `disabled` | 저장됨, Notion 저장됨 |
 | 칩 (필터/카테고리) | 4.3절 참조 | 카테고리 바 |
@@ -158,7 +168,7 @@
 
 ## 7. 빈 상태 / 로딩
 
-- **가져오기 전 빈 화면**: 카드 그리드 자리에 안내 문구 하나 — "뉴스 가져오기 버튼을 눌러 최신 AI 뉴스를 확인하세요." (`text-sm text-neutral-500`, 중앙 정렬, 세로 여백 `py-16`).
+- **가져오기 전 빈 화면**: 카드 그리드 자리에 안내 문구 하나 — "뉴스 가져오기 버튼을 눌러 최신 AI 뉴스를 확인하세요." (`text-sm text-neutral-500 dark:text-neutral-400`, 중앙 정렬, 세로 여백 `py-16`).
 - **가져오는 중**: "뉴스 가져오기" 버튼에 로딩 스피너 + "가져오는 중…" 텍스트, 버튼은 `disabled` 처리.
 - **카테고리 필터 결과 없음**: "이 카테고리에는 아직 뉴스가 없습니다." 동일 스타일로 표시.
 

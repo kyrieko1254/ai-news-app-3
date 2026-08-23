@@ -16,6 +16,11 @@ type Article = typeof articlesTable.$inferSelect & {
 // 뉴스 가져오는 중 표시할 스켈레톤 카드 개수
 const SKELETON_CARD_COUNT = 6;
 
+// 카테고리 칩 (ui.md 4.3) — 선택/비선택 클래스를 한 곳에 모아 다크 변형이 어긋나지 않게 한다
+const CHIP_BASE = 'shrink-0 rounded-full px-3 py-1.5 text-sm font-medium';
+const CHIP_SELECTED = `${CHIP_BASE} bg-indigo-600 dark:bg-indigo-500 text-white`;
+const CHIP_UNSELECTED = `${CHIP_BASE} bg-neutral-100 dark:bg-neutral-800/60 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-800`;
+
 function formatDate(date: Date | string | null) {
   if (!date) return '';
   const d = new Date(date);
@@ -121,16 +126,20 @@ export function DashboardClient({
           </div>
           <div className="flex items-center gap-3">
             {fetchError && (
-              <span className="text-sm text-red-600">{fetchError}</span>
+              <span className="text-sm text-red-600 dark:text-red-400">
+                {fetchError}
+              </span>
             )}
             {fetchSummary && !fetchError && (
-              <span className="text-sm text-neutral-500">{fetchSummary}</span>
+              <span className="text-sm text-neutral-500 dark:text-neutral-400">
+                {fetchSummary}
+              </span>
             )}
             <button
               type="button"
               onClick={handleFetchNews}
               disabled={isFetching}
-              className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isFetching ? '가져오는 중...' : '뉴스 가져오기'}
             </button>
@@ -145,9 +154,7 @@ export function DashboardClient({
               type="button"
               onClick={() => setSelectedCategoryId('all')}
               className={
-                selectedCategoryId === 'all'
-                  ? 'shrink-0 rounded-full px-3 py-1.5 text-sm font-medium bg-indigo-600 text-white'
-                  : 'shrink-0 rounded-full px-3 py-1.5 text-sm font-medium bg-neutral-100 dark:bg-neutral-800/60 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-800'
+                selectedCategoryId === 'all' ? CHIP_SELECTED : CHIP_UNSELECTED
               }
             >
               전체
@@ -159,8 +166,8 @@ export function DashboardClient({
                 onClick={() => setSelectedCategoryId(category.id)}
                 className={
                   selectedCategoryId === category.id
-                    ? 'shrink-0 rounded-full px-3 py-1.5 text-sm font-medium bg-indigo-600 text-white'
-                    : 'shrink-0 rounded-full px-3 py-1.5 text-sm font-medium bg-neutral-100 dark:bg-neutral-800/60 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-800'
+                    ? CHIP_SELECTED
+                    : CHIP_UNSELECTED
                 }
               >
                 {category.name}
@@ -168,7 +175,7 @@ export function DashboardClient({
             ))}
             <button
               type="button"
-              className="shrink-0 flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium border border-dashed border-neutral-300 dark:border-neutral-700 text-neutral-500 hover:border-indigo-500 hover:text-indigo-600"
+              className="shrink-0 flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium border border-dashed border-neutral-300 dark:border-neutral-700 text-neutral-500 dark:text-neutral-400 hover:border-indigo-500 hover:text-indigo-600 dark:hover:border-indigo-400 dark:hover:text-indigo-400"
             >
               <span aria-hidden="true">+</span> 카테고리 추가
             </button>
@@ -181,7 +188,7 @@ export function DashboardClient({
               onChange={(e) => setSearchInput(e.target.value)}
               onKeyDown={handleSearchKeyDown}
               placeholder="키워드로 검색"
-              className="w-48 rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-1.5 text-sm text-foreground placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-48 rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-1.5 text-sm text-foreground placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400"
             />
             <button
               type="button"
@@ -201,7 +208,7 @@ export function DashboardClient({
             ))}
           </div>
         ) : filteredArticles.length === 0 ? (
-          <p className="py-16 text-center text-sm text-neutral-500">
+          <p className="py-16 text-center text-sm text-neutral-500 dark:text-neutral-400">
             {searchKeyword
               ? `'${searchKeyword}'에 대한 검색 결과가 없습니다.`
               : selectedCategoryId === 'all'
@@ -223,7 +230,7 @@ export function DashboardClient({
 
       {/* 푸터 */}
       <footer className="border-t border-neutral-200 dark:border-neutral-800 py-6">
-        <p className="text-center text-xs text-neutral-500 dark:text-neutral-500">
+        <p className="text-center text-xs text-neutral-500 dark:text-neutral-400">
           Copyright 2026 AI 뉴스 수집기. Powered by Claude.
         </p>
       </footer>
@@ -328,13 +335,15 @@ function ArticleCard({
         <span className="rounded-full bg-indigo-50 dark:bg-indigo-500/10 px-2.5 py-0.5 text-xs font-medium text-indigo-700 dark:text-indigo-400">
           {article.category?.name ?? '미분류'}
         </span>
-        <span className="shrink-0 text-xs text-neutral-500 dark:text-neutral-500">
+        <span className="shrink-0 text-xs text-neutral-500 dark:text-neutral-400">
           {article.sourceName}
           {article.publishedAt ? ` · ${formatDate(article.publishedAt)}` : ''}
         </span>
       </div>
       {deleteError && (
-        <span className="text-xs text-red-600">{deleteError}</span>
+        <span className="text-xs text-red-600 dark:text-red-400">
+          {deleteError}
+        </span>
       )}
 
       <h3 className="text-base font-semibold leading-snug tracking-tight text-foreground transition-colors group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
@@ -356,7 +365,9 @@ function ArticleCard({
         </a>
         <div className="ml-auto flex items-center gap-2">
           {notionMessage && (
-            <span className="text-xs text-neutral-500">{notionMessage}</span>
+            <span className="text-xs text-neutral-500 dark:text-neutral-400">
+              {notionMessage}
+            </span>
           )}
           {notionSaved ? (
             <button
