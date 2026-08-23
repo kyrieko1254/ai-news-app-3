@@ -1,6 +1,14 @@
 @import "tailwindcss";
 
+/*
+ * 다크 모드는 시스템 설정(prefers-color-scheme)을 따라 자동 전환된다.
+ * Tailwind v4의 `dark:` 변형이 기본적으로 prefers-color-scheme에 매핑되므로,
+ * 컴포넌트에서는 `dark:` 클래스로, 페이지 전역 색은 아래 토큰으로 다룬다.
+ */
 :root {
+  /* 스크롤바 / 입력 캐럿 / 자동완성 등 브라우저 기본 UI도 함께 전환시킨다 */
+  color-scheme: light;
+
   --background: #ffffff;
   --foreground: #171717;
 }
@@ -14,6 +22,8 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+    color-scheme: dark;
+
     --background: #0a0a0a;
     --foreground: #ededed;
   }
