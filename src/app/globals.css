@@ -1,8 +1,19 @@
 @import "tailwindcss";
 
+/* 다크 모드는 시스템 설정이 아니라 <html>의 .dark 클래스로 전환한다.
+   (토글 버튼이 클래스를 붙였다 떼는 방식 — src/components/theme-provider.tsx) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #171717;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0a0a0a;
+  --foreground: #ededed;
 }
 
 @theme inline {
@@ -10,13 +21,6 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
