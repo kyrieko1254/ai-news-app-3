@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { UserButton } from '@clerk/nextjs';
+import { ThemeToggle } from '@/components/theme-toggle';
 import type {
   articles as articlesTable,
   categories as categoriesTable,
@@ -121,19 +122,24 @@ export function DashboardClient({
           </div>
           <div className="flex items-center gap-3">
             {fetchError && (
-              <span className="text-sm text-red-600">{fetchError}</span>
+              <span className="text-sm text-red-600 dark:text-red-400">
+                {fetchError}
+              </span>
             )}
             {fetchSummary && !fetchError && (
-              <span className="text-sm text-neutral-500">{fetchSummary}</span>
+              <span className="text-sm text-neutral-500 dark:text-neutral-400">
+                {fetchSummary}
+              </span>
             )}
             <button
               type="button"
               onClick={handleFetchNews}
               disabled={isFetching}
-              className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="rounded-md bg-indigo-600 dark:bg-indigo-500 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 dark:hover:bg-indigo-600 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isFetching ? '가져오는 중...' : '뉴스 가져오기'}
             </button>
+            <ThemeToggle />
             <UserButton />
           </div>
         </header>
@@ -146,7 +152,7 @@ export function DashboardClient({
               onClick={() => setSelectedCategoryId('all')}
               className={
                 selectedCategoryId === 'all'
-                  ? 'shrink-0 rounded-full px-3 py-1.5 text-sm font-medium bg-indigo-600 text-white'
+                  ? 'shrink-0 rounded-full px-3 py-1.5 text-sm font-medium bg-indigo-600 dark:bg-indigo-500 text-white'
                   : 'shrink-0 rounded-full px-3 py-1.5 text-sm font-medium bg-neutral-100 dark:bg-neutral-800/60 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-800'
               }
             >
@@ -159,7 +165,7 @@ export function DashboardClient({
                 onClick={() => setSelectedCategoryId(category.id)}
                 className={
                   selectedCategoryId === category.id
-                    ? 'shrink-0 rounded-full px-3 py-1.5 text-sm font-medium bg-indigo-600 text-white'
+                    ? 'shrink-0 rounded-full px-3 py-1.5 text-sm font-medium bg-indigo-600 dark:bg-indigo-500 text-white'
                     : 'shrink-0 rounded-full px-3 py-1.5 text-sm font-medium bg-neutral-100 dark:bg-neutral-800/60 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-800'
                 }
               >
@@ -168,7 +174,7 @@ export function DashboardClient({
             ))}
             <button
               type="button"
-              className="shrink-0 flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium border border-dashed border-neutral-300 dark:border-neutral-700 text-neutral-500 hover:border-indigo-500 hover:text-indigo-600"
+              className="shrink-0 flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium border border-dashed border-neutral-300 dark:border-neutral-700 text-neutral-500 dark:text-neutral-400 hover:border-indigo-500 hover:text-indigo-600 dark:hover:border-indigo-400 dark:hover:text-indigo-400"
             >
               <span aria-hidden="true">+</span> 카테고리 추가
             </button>
@@ -201,7 +207,7 @@ export function DashboardClient({
             ))}
           </div>
         ) : filteredArticles.length === 0 ? (
-          <p className="py-16 text-center text-sm text-neutral-500">
+          <p className="py-16 text-center text-sm text-neutral-500 dark:text-neutral-400">
             {searchKeyword
               ? `'${searchKeyword}'에 대한 검색 결과가 없습니다.`
               : selectedCategoryId === 'all'
@@ -319,7 +325,7 @@ function ArticleCard({
         disabled={isDeleting}
         aria-label="뉴스 삭제"
         title="삭제"
-        className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full text-neutral-400 opacity-0 transition-opacity group-hover:opacity-100 hover:bg-neutral-100 hover:text-neutral-700 focus-visible:opacity-100 dark:hover:bg-neutral-800 dark:hover:text-neutral-200 disabled:opacity-60 disabled:cursor-not-allowed"
+        className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full text-neutral-400 dark:text-neutral-500 opacity-0 transition-opacity group-hover:opacity-100 hover:bg-neutral-100 hover:text-neutral-700 focus-visible:opacity-100 dark:hover:bg-neutral-800 dark:hover:text-neutral-200 disabled:opacity-60 disabled:cursor-not-allowed"
       >
         <span aria-hidden="true">✕</span>
       </button>
@@ -334,7 +340,9 @@ function ArticleCard({
         </span>
       </div>
       {deleteError && (
-        <span className="text-xs text-red-600">{deleteError}</span>
+        <span className="text-xs text-red-600 dark:text-red-400">
+          {deleteError}
+        </span>
       )}
 
       <h3 className="text-base font-semibold leading-snug tracking-tight text-foreground transition-colors group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
@@ -356,7 +364,9 @@ function ArticleCard({
         </a>
         <div className="ml-auto flex items-center gap-2">
           {notionMessage && (
-            <span className="text-xs text-neutral-500">{notionMessage}</span>
+            <span className="text-xs text-neutral-500 dark:text-neutral-400">
+              {notionMessage}
+            </span>
           )}
           {notionSaved ? (
             <button
